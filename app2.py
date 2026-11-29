@@ -309,6 +309,8 @@ def login_page():
 def sidebar():
     st.sidebar.markdown('<h2>💬 Chatly</h2>', unsafe_allow_html=True)
     st.sidebar.divider()
+    pending_count=len(get_pending_requests(st.session_state.username))
+    friends_count=len(get_friend_list(st.session_state.username))
     st.sidebar.markdown(
         f'''
         <div class="profile-container">
@@ -319,6 +321,8 @@ def sidebar():
                 <small style="color:green">● Online</small>
                 <br>
                 <small>👥 Friends: {len(get_friend_list(st.session_state.username))}</small>
+                <br>
+                <small>pending_reqs:{pending_count}</small>
             </div>
         </div>
         ''',
