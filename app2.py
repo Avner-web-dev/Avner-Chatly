@@ -322,7 +322,7 @@ def sidebar():
                 <br>
                 <small>👥 Friends: {len(get_friend_list(st.session_state.username))}</small>
                 <br>
-                <small>pending_reqs:{pending_count}</small>
+                <small>Pending Request:{pending_count}</small>
             </div>
         </div>
         ''',
