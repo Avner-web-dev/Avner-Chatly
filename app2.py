@@ -489,14 +489,17 @@ def chat_window():
             on_click=send_message_callback,
         )
 
-def clear_chat_messages(user1,user2):
+def clear_chat_messages(user1, user2):
     try:
         (
-        supabase.table("messages").delete().or_(f"and(send.eq.{user2},receipent.eq.{user1})").execute()
+            supabase.table("messages")
+            .delete()
+            .or_(f"and(sender.eq.{user1},recipient.eq.{user2}),and(sender.eq.{user2},recipient.eq.{user1})")
+            .execute()
         )
         return True
-    except Excpetion as E:
-        st.error(f"Falied to clear chat {E}")
+    except Exception as e:
+        st.error(f"Failed to clear chat: {e}")
         return False
 
 
