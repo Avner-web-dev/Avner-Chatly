@@ -544,7 +544,7 @@ def contacts():
     pending_reqs = get_pending_requests(current_user)
     st.caption(f"Pending Incoming Requests:{len(pending_reqs)}")
     if pending_reqs:
-        st.subheader("📩 Incoming Requests,({len(pending_reqs)})")
+        st.subheader(f"📩 Incoming Requests,({len(pending_reqs)})")
         for req in pending_reqs:
             col1, col2, col3 = st.columns([3, 1.5, 1.5], vertical_alignment="center")
             with col1:
