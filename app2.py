@@ -160,20 +160,20 @@ def get_all_users():
         return []
  
 def get_messages(user1, user2):
-
     try:
-
-        response = supabase.table("messages").select("id,sender,recipient,type,content,time")
-        .or_(
-        
-        f"end(sender.eq.{user1},recipient.eq.{user2}),"
-        f"end(sender.eq.{user2},recipient.eq.{user1})"
-        ).order("id").execute()
+        response = (
+            supabase.table("messages")
+            .select("id, sender, recipient, type, content, time")
+            .or_(
+                f"and(sender.eq.{user1},recipient.eq.{user2}),"
+                f"and(sender.eq.{user2},recipient.eq.{user1})"
+            )
+            .order("id")
+            .execute()
+        )
         return response.data or []
     except Exception as e:
-
         st.error(f"Error fetching messages: {e}")
-
         return []
  
 def send_message_callback():
