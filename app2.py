@@ -163,24 +163,13 @@ def get_messages(user1, user2):
 
     try:
 
-        response = supabase.table("messages").select("*").execute()
-
-        all_msgs = response.data
-
-        conversation = [
-
-            m for m in all_msgs 
-
-            if (m["sender"] == user1 and m["recipient"] == user2) or 
-
-               (m["sender"] == user2 and m["recipient"] == user1)
-
-        ]
-
-        conversation.sort(key=lambda x: x["id"])
-
-        return conversation
-
+        response = supabase.table("messages").select("id,sender,recipient,type,content,time")
+        .or_(
+        
+        f"end(sender.eq{user1},recipient.eq.{user2}),"
+        f"end(sender.eq{user2},recipient.eq.{user1})"
+        ).order("id").execute()
+        return response.data or []
     except Exception as e:
 
         st.error(f"Error fetching messages: {e}")
@@ -190,17 +179,14 @@ def get_messages(user1, user2):
 def send_message_callback():
 
     msg = st.session_state.get("message_input", "").strip()
-
-    if msg != "":
-
-        current_user = st.session_state.username
-
-        recipient = st.session_state.selected_user
+    current_user = st.session_state.get("username")
+    recipient = st.session_state.get("selected_user")
+    if msg and current_user and recipient:
 
         current_time = datetime.now().strftime("%I:%M %p")
- 
-        supabase.table("messages").insert({
-
+        try:
+            supabase.table("messages").insert({
+            
             "sender": current_user,
 
             "recipient": recipient,
@@ -211,10 +197,12 @@ def send_message_callback():
 
             "time": current_time
 
-        }).execute()
+            }).execute()
  
-        st.session_state.message_input = ""
- 
+            st.session_state.message_input = ""
+        except exception as e:
+            st.error("Failed to send message{e}")
+            
 #-load css-
 
 def load_css():
@@ -388,7 +376,7 @@ def chat_list():
 def chat_window():
     from streamlit_autorefresh import st_autorefresh
 
-    st_autorefresh(interval=3000, limit=None, key="chat_autorefresh")
+    st_autorefresh(interval=8000, limit=None, key="chat_autorefresh")
     recipient = st.session_state.selected_user
     current_user = st.session_state.username
     if st.button("Clear Chat",key=f"clear_chat_{recipient}"):
@@ -498,7 +486,8 @@ def clear_chat_messages(user1, user2):
         (
             supabase.table("messages")
             .delete()
-            .or_(f"and(sender.eq.{user1},recipient.eq.{user2}),and(sender.eq.{user2},recipient.eq.{user1})")
+            .or_(f"and(sender.eq.{user1},recipient.eq.{user2}),"
+            f"and(sender.eq.{user2},recipient.eq.{user1})")
             .execute()
         )
         return True
