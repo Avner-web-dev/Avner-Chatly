@@ -166,8 +166,8 @@ def get_messages(user1, user2):
         response = supabase.table("messages").select("id,sender,recipient,type,content,time")
         .or_(
         
-        f"end(sender.eq{user1},recipient.eq.{user2}),"
-        f"end(sender.eq{user2},recipient.eq.{user1})"
+        f"end(sender.eq.{user1},recipient.eq.{user2}),"
+        f"end(sender.eq.{user2},recipient.eq.{user1})"
         ).order("id").execute()
         return response.data or []
     except Exception as e:
