@@ -299,11 +299,18 @@ def login_page():
                     (st.success if ok else st.error)(msg)
 
 # ---------- SIDEBAR & NAVIGATION ----------
+def refresh_relationship_counts():
+    user=st.session_state.get("username")
+    if user:
+        st.session_state.friends_count=len(get_friend_list(user))
+        st.session_state.pending_count=len(get_pending_requests(user))
 def sidebar():
     st.sidebar.markdown("<h2>💬 Chatly</h2>", unsafe_allow_html=True)
     st.sidebar.divider()
-    pending_count = len(get_pending_requests(st.session_state.username))
-    friends_count = len(get_friend_list(st.session_state.username))
+    if "friends_count" not in st.session_state or "pending_count" not in st.session_state:
+        refresh_relationship_counts()
+    pending_count = st.session_state.get("pending_count",0)
+    friends_count = st.session_state.get("friends_count",0)
     st.sidebar.markdown(
         f"""
         <div class="profile-container">
