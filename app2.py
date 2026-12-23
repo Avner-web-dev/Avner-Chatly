@@ -376,7 +376,7 @@ def chat_window():
     status_hex="#00a884" if status=="Online" else "#8696a0"
     if st.button("Clear Chat", key=f"clear_chat_{recipient}"):
         if clear_chat_messages(current_user, recipient):
-            st.session_state.setdefalut("msg_cache",{}).pop(_cache_key(current_user, recipient), None)
+            st.session_state.setdefault("msg_cache",{}).pop(_cache_key(current_user, recipient), None)
             st.rerun()
     st.markdown(
         f'<div class="chat-header"><div class="chat-header-content"><div class="avatar">👤</div><div>'
