@@ -368,16 +368,16 @@ def chat_window():
     recipient = st.session_state.selected_user
     current_user = st.session_state.username
     touch_last_seen(current_user)
-
+    status,color=check_user_status(recipient)   
+    status_hex="#00a884" if status=="Online" else "#8696a0"
     if st.button("Clear Chat", key=f"clear_chat_{recipient}"):
         if clear_chat_messages(current_user, recipient):
+            st.session_state.setdefalut("msg_cache",{}).pop(_cache_key(current_user, recipient), None)
             st.rerun()
-
-    status, color = check_user_status(recipient)
     st.markdown(
         f'<div class="chat-header"><div class="chat-header-content"><div class="avatar">👤</div><div>'
         f'<div class="chat-username" style="color: white; font-weight: bold;">{escape(recipient)}</div>'
-        f'<div class="online-status" style="color:{color};">● {status}</div>'
+        f'<div class="online-status" style="color:{status_hex};">● {status}</div>'
         f'</div></div></div>',
         unsafe_allow_html=True,
     )
