@@ -209,6 +209,9 @@ def get_messages(user1, user2, limit=100):
         return []
 
 def send_message_callback():
+def send_message_callback():
+    if st.sesson_state.get("_sending_msg"):
+        return
     msg = st.session_state.get("message_input", "").strip()
     current_user = st.session_state.get("username")
     recipient = st.session_state.get("selected_user")
@@ -236,6 +239,8 @@ def send_message_callback():
         st.session_state.message_input = ""
     except Exception as e:
         st.error(f"Failed to send message: {e}")
+    finally:
+        st.session_state["_sending_msg"]=False
 
 def clear_chat_messages(user1, user2):
     try:
@@ -454,7 +459,7 @@ def chat_window():
         )
 
     with col4:
-        st.button("➤", key="send_button", use_container_width=True, type="primary", on_click=send_message_callback)
+        st.button("➤", key="send_button", use_container_width=True, type="primary",disabled=st.session_state.get("_sending_msg",False),on_click=send_message_callback)
 
 def stories():
     st.header("📸 Stories")
