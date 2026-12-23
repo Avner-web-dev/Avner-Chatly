@@ -216,7 +216,7 @@ def send_message_callback():
     recipient = st.session_state.get("selected_user")
     if not (msg and current_user and recipient):
         return
-
+    st.session_state["_sending_msg"]=True
     current_time = datetime.now().strftime("%I:%M %p")
     new_row = {
         "sender": current_user,
