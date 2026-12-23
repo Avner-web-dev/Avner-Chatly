@@ -209,7 +209,7 @@ def get_messages(user1, user2, limit=100):
         return []
 
 def send_message_callback():
-    if st.sesson_state.get("_sending_msg"):
+    if st.session_state.get("_sending_msg"):
         return
     msg = st.session_state.get("message_input", "").strip()
     current_user = st.session_state.get("username")
