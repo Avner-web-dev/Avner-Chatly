@@ -452,17 +452,12 @@ def chat_window():
             except Exception as e:
                 st.error(f"Emoji send failed: {e}")
 
-    with col3:
-        st.text_input(
-            "Message",
-            placeholder=f"Type a message to {recipient}...",
-            label_visibility="collapsed",
-            key="message_input",
-        )
-
-    with col4:
-        st.button("➤", key="send_button", use_container_width=True, type="primary", on_click=send_message_callback)
-
+    with st.form(key=f"chat_form_{recipient}",clear_on_submit=True):
+        col3,col4=st.columns([8,1.5])
+        with col3:
+            msg_text=st.text_input("Message",placeholder=f"Type a message to {recipient}...",label_visiblity="collapsed",)
+        with col4:
+            submitted=st.form_submit_button("➤",use_container_width=True,type="primary")
 def stories():
     st.header("📸 Stories")
     st.caption("Share what is happening around you")
