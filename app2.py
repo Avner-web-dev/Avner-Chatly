@@ -209,15 +209,17 @@ def get_messages(user1, user2, limit=100):
         return []
 
 def send_message_callback():
-    if st.session_state.get("_sending_msg"):
-        return
+    
     msg = st.session_state.get("message_input", "").strip()
     current_user = st.session_state.get("username")
     recipient = st.session_state.get("selected_user")
     if not (msg and current_user and recipient):
         return
-    st.session_state["_sending_msg"]=True
     current_time = datetime.now().strftime("%I:%M %p")
+    sending_sig=f"{current_user}|{recipient}|{msg}|{current_time}"
+    if st.session_state.get("_last_send_sig")==sending_sig:
+        st.session_state.message_input=""
+        return
     new_row = {
         "sender": current_user,
         "recipient": recipient,
@@ -226,6 +228,7 @@ def send_message_callback():
         "time": current_time,
     }
     try:
+        st.session_state["_last_send_sig"]=sending_sig
         result = supabase.table("messages").insert(new_row).execute()
         inserted = (
             result.data[0]
@@ -237,10 +240,8 @@ def send_message_callback():
         cache.setdefault(_cache_key(current_user, recipient), []).append(inserted)
         st.session_state.message_input = ""
     except Exception as e:
+        st.session_state["_last_send_sig"]=""
         st.error(f"Failed to send message: {e}")
-    finally:
-        st.session_state["_sending_msg"]=False
-
 def clear_chat_messages(user1, user2):
     try:
         (
