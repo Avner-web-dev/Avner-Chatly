@@ -340,6 +340,8 @@ def sidebar():
         st.session_state.logged_in = False
         st.session_state.username = ""
         st.session_state.selected_user = ""
+        st.session_state.pop("friends_count",None)
+        st.session_state.pop("pending_count",None)
         st.rerun()
     return menu
 
