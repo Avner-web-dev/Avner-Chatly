@@ -285,6 +285,7 @@ def login_page():
                     st.session_state.logged_in = True
                     st.session_state.username = login_user
                     touch_last_seen(login_user)
+                    refresh_relationship_counts()
                     st.rerun()
                 else:
                     st.error("Invalid username or password.")
@@ -491,11 +492,13 @@ def contacts():
                 st.markdown(f"<b>{escape(req['sender'])}</b> wants to connect.", unsafe_allow_html=True)
             with col2:
                 if st.button("Accept", key=f"acc_{req['id']}", type="primary", use_container_width=True):
-                    respond_to_friend_request(req["id"], "accepted")
+                    respond_to_friend_request(req["id"], "Accepted")
+                    refresh_relationship_counts()
                     st.rerun()
             with col3:
                 if st.button("Decline", key=f"dec_{req['id']}", use_container_width=True):
                     respond_to_friend_request(req["id"], "rejected")
+                    refresh_relationship_counts()
                     st.rerun()
         st.divider()
 
