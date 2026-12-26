@@ -457,11 +457,10 @@ def chat_window():
             placeholder=f"Type a message to {recipient}...",
             label_visibility="collapsed",
             key="message_input",
-            on_change=send_message_callback,
         )
 
     with col4:
-        st.button("➤", key="send_button", use_container_width=True, type="primary",disabled=st.session_state.get("_sending_msg",False),on_click=send_message_callback)
+        st.button("➤", key="send_button", use_container_width=True, type="primary", on_click=send_message_callback)
 
 def stories():
     st.header("📸 Stories")
